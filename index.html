@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculateur de Moyenne Générale — Test M3lewi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 30px 20px;
+    color: #333;
+  }
+
+  /* ============================================================
+     TOP BANNER — "Test M3lewi"
+     ============================================================ */
+  .m3lewi-banner {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    padding: 22px 30px;
+    border-radius: 16px;
+    text-align: center;
+    background: linear-gradient(135deg, #f76b1c, #f5a623, #f76b1c);
+    background-size: 200% 200%;
+    animation: bannerGlow 3s ease-in-out infinite, bannerShine 4s linear infinite;
+    box-shadow: 0 10px 40px rgba(247, 107, 28, 0.5);
+    border: 3px solid #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .m3lewi-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+    animation: rotateGlow 8s linear infinite;
+    pointer-events: none;
+  }
+
+  .m3lewi-banner h2 {
+    font-size: 2rem;
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.25), 0 0 20px rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .m3lewi-banner p {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+  }
+
+  @keyframes bannerGlow {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  @keyframes bannerShine {
+    0%   { box-shadow: 0 10px 40px rgba(247, 107, 28, 0.5); }
+    50%  { box-shadow: 0 10px 60px rgba(245, 166, 35, 0.9); }
+    100% { box-shadow: 0 10px 40px rgba(247, 107, 28, 0.5); }
+  }
+  @keyframes rotateGlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* ============================================================
+     MAIN CONTAINER
+     ============================================================ */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 30px 40px;
+  }
+
+  h1 { text-align: center; color: #4a3f8a; margin-bottom: 10px; font-size: 1.8rem; }
+  .subtitle { text-align: center; color: #888; margin-bottom: 30px; font-size: 0.95rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .field { display: flex; flex-direction: column; }
+
+  .field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .field label small {
+    display: block;
+    text-transform: none;
+    font-weight: 400;
+    color: #999;
+    letter-spacing: 0;
+    font-size: 0.75rem;
+    margin-top: 2px;
+  }
+
+  .field input {
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+  }
+
+  .field input.synth { border-color: #f5a623; background: #fffbf0; }
+  .field input.synth:focus { border-color: #f5a623; box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.2); }
+
+  .field input.prat { border-color: #2ecc71; background: #f2fff7; }
+  .field input.prat:focus { border-color: #2ecc71; box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2); }
+
+  .section-title {
+    font-size: 1.1rem;
+    color: #4a3f8a;
+    margin: 25px 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eee;
+  }
+
+  .section-title .coef {
+    font-size: 0.8rem;
+    background: #667eea;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-left: 10px;
+    vertical-align: middle;
+    font-weight: 600;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 25px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 14px 40px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  button:hover { transform: translateY(-2px); }
+
+  .btn-calc {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  .btn-reset { background: #f0f0f0; color: #555; }
+
+  .btn-test {
+    background: linear-gradient(135deg, #f5a623, #f76b1c);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(245, 166, 35, 0.4);
+  }
+
+  /* ============================================================
+     RESULT PANEL
+     ============================================================ */
+  .result {
+    margin-top: 30px;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    background: linear-gradient(135deg, #f5f7ff, #eef1ff);
+    border: 2px solid #d0d8ff;
+    display: none;
+  }
+
+  .result.show { display: block; animation: fadeIn 0.4s ease; }
+
+  .result .label { font-size: 1rem; color: #666; margin-bottom: 10px; }
+
+  .result .value { font-size: 3rem; font-weight: 700; color: #4a3f8a; }
+
+  .result .detail {
+    margin-top: 15px;
+    font-size: 0.9rem;
+    color: #777;
+    font-family: 'Courier New', monospace;
+    background: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    display: inline-block;
+    line-height: 1.8;
+    text-align: left;
+  }
+
+  /* ============================================================
+     BIG MESSAGE
+     ============================================================ */
+  .big-message {
+    margin-top: 25px;
+    padding: 30px 20px;
+    border-radius: 16px;
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.3;
+    color: #fff;
+    letter-spacing: 1px;
+    display: none;
+    animation: msgPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), msgPulse 1.8s ease-in-out 0.6s infinite;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    border: 4px solid #fff;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .big-message.show { display: block; }
+
+  .big-message::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: msgShine 2.5s ease-in-out infinite;
+  }
+
+  .big-message.low {
+    background: linear-gradient(135deg, #c0392b, #e74c3c, #ff6b6b);
+    background-size: 200% 200%;
+    animation: msgPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), shake 0.5s ease-in-out 0.6s infinite, bgShift 3s ease infinite;
+  }
+
+  .big-message.mid {
+    background: linear-gradient(135deg, #2980b9, #3498db, #5dade2);
+    background-size: 200% 200%;
+    animation: msgPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), bgShift 3s ease infinite;
+  }
+
+  .big-message.top {
+    background: linear-gradient(135deg, #1e8449, #27ae60, #58d68d);
+    background-size: 200% 200%;
+    animation: msgPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), bgShift 3s ease infinite, bounce 1.4s ease-in-out 0.6s infinite;
+  }
+
+  .big-message .emoji {
+    display: block;
+    font-size: 3rem;
+    margin-bottom: 10px;
+    animation: emojiSpin 2s ease-in-out infinite;
+  }
+
+  @keyframes msgPop {
+    0%   { transform: scale(0.3) rotate(-5deg); opacity: 0; }
+    60%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes msgPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.02); }
+  }
+  @keyframes msgShine {
+    0%   { left: -100%; }
+    50%  { left: 100%; }
+    100% { left: 100%; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  @keyframes emojiSpin {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    50%      { transform: rotate(15deg) scale(1.15); }
+  }
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .badge.ok   { background: #d4f5d4; color: #1b7a1b; }
+  .badge.warn { background: #fff3cd; color: #8a6d00; }
+  .badge.bad  { background: #ffd6d6; color: #a02020; }
+
+  #testPanel {
+    margin-top: 30px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #1e1e2e;
+    color: #cdd6f4;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    display: none;
+  }
+  #testPanel.show { display: block; animation: fadeIn 0.4s ease; }
+  #testPanel h3 { color: #f5a623; margin-bottom: 12px; font-size: 1rem; }
+  #testPanel .pass { color: #a6e3a1; }
+  #testPanel .fail { color: #f38ba8; }
+  #testPanel .info { color: #89b4fa; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 20px; }
+    .result .value { font-size: 2.2rem; }
+    .big-message { font-size: 1.3rem; padding: 22px 15px; }
+    .big-message .emoji { font-size: 2.2rem; }
+    .m3lewi-banner h2 { font-size: 1.4rem; }
+    .m3lewi-banner p { font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP BANNER
+     ============================================================ -->
+<div class="m3lewi-banner">
+  <h2>🔥 TEST M3LEWI 🔥</h2>
+  <p>Idkhel notes mte3ek w chouf el moyenne... w el message eli yji fel ékher 👀</p>
+</div>
+
+<div class="container">
+  <h1>🎓 Calculateur de Moyenne Générale</h1>
+  <p class="subtitle">Entrez toutes vos notes puis cliquez sur <strong>Calculer</strong></p>
+
+  <!-- MATH -->
+  <h2 class="section-title">📐 Mathématiques <span class="coef">coef ×4</span></h2>
+  <div class="grid">
+    <div class="field"><label>m1 <small>Contrôle 1</small></label><input type="number" step="any" id="m1" placeholder="0"></div>
+    <div class="field"><label>m2 <small>Contrôle 2</small></label><input type="number" step="any" id="m2" placeholder="0"></div>
+    <div class="field"><label>ms <small>Synthèse (×2)</small></label><input type="number" step="any" id="ms" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- ARABE -->
+  <h2 class="section-title">📖 Arabe <span class="coef">coef ×2</span></h2>
+  <div class="grid">
+    <div class="field"><label>a1 <small>Contrôle 1</small></label><input type="number" step="any" id="a1" placeholder="0"></div>
+    <div class="field"><label>aS <small>Synthèse (×2)</small></label><input type="number" step="any" id="aS" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- FRANÇAIS -->
+  <h2 class="section-title">🇫🇷 Français <span class="coef">coef ×2</span></h2>
+  <div class="grid">
+    <div class="field"><label>f1 <small>Contrôle 1</small></label><input type="number" step="any" id="f1" placeholder="0"></div>
+    <div class="field"><label>f2 <small>Synthèse (×2)</small></label><input type="number" step="any" id="f2" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- GÉOGRAPHIE -->
+  <h2 class="section-title">🌍 Géographie <span class="coef">coef ×1</span></h2>
+  <div class="grid">
+    <div class="field"><label>g1 <small>Contrôle 1</small></label><input type="number" step="any" id="g1" placeholder="0"></div>
+    <div class="field"><label>gs <small>Synthèse (×2)</small></label><input type="number" step="any" id="gs" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- HISTOIRE -->
+  <h2 class="section-title">🏛️ Histoire <span class="coef">coef ×1</span></h2>
+  <div class="grid">
+    <div class="field"><label>h1 <small>Contrôle 1</small></label><input type="number" step="any" id="h1" placeholder="0"></div>
+    <div class="field"><label>hs <small>Synthèse (×2)</small></label><input type="number" step="any" id="hs" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- PHYSIQUE -->
+  <h2 class="section-title">⚛️ Physique (FY) <span class="coef">coef ×3</span></h2>
+  <div class="grid">
+    <div class="field"><label>fy1 <small>Contrôle 1</small></label><input type="number" step="any" id="fy1" placeholder="0"></div>
+    <div class="field"><label>fyt <small>Pratique</small></label><input type="number" step="any" id="fyt" class="prat" placeholder="0"></div>
+    <div class="field"><label>fys <small>Synthèse (×2)</small></label><input type="number" step="any" id="fys" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- MADANIYA -->
+  <h2 class="section-title">⚖️ Éducation civique (Madaniya) <span class="coef">coef ×1</span></h2>
+  <div class="grid">
+    <div class="field"><label>mm1 <small>Contrôle 1</small></label><input type="number" step="any" id="mm1" placeholder="0"></div>
+    <div class="field"><label>mm2 <small>Devoir de synthèse (×2)</small></label><input type="number" step="any" id="mm2" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- TECHNIQUE -->
+  <h2 class="section-title">🔧 Technique <span class="coef">coef ×2</span></h2>
+  <div class="grid">
+    <div class="field"><label>t1 <small>Contrôle 1</small></label><input type="number" step="any" id="t1" placeholder="0"></div>
+    <div class="field"><label>tt1 <small>Pratique 1</small></label><input type="number" step="any" id="tt1" class="prat" placeholder="0"></div>
+    <div class="field"><label>tt2 <small>Pratique 2</small></label><input type="number" step="any" id="tt2" class="prat" placeholder="0"></div>
+    <div class="field"><label>ts <small>Synthèse (×2)</small></label><input type="number" step="any" id="ts" class="synth" placeholder="0"></div>
+  </div>
+
+  <!-- INFORMATIQUE -->
+  <h2 class="section-title">💻 Informatique <span class="coef">coef ×3</span></h2>
+  <div class="grid">
+    <div class="field"><label>inf1 <small>Contrôle 1</small></label><input type="number" step="any" id="inf1" placeholder="0"></div>
+    <div class="field"><label>ift <small>Pratique</small></label><input type="number" step="any" id="ift" class="prat" placeholder="0"></div>
+    <div class="field"><label>infs <small>Synthèse (×2)</small></label><input type="number" step="any" id="infs" class="synth" placeholder="0"></div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-calc" onclick="calculer()">🧮 Calculer la moyenne</button>
+    <button class="btn-test" onclick="runTests()">🧪 Lancer les tests</button>
+    <button class="btn-reset" onclick="reset()">🔄 Réinitialiser</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="label">Moyenne générale</div>
+    <div class="value" id="moyValue">—</div>
+
+    <!-- BIG MESSAGE -->
+    <div class="big-message" id="bigMessage"></div>
+
+    <div class="detail" id="detail"></div>
+  </div>
+
+  <div id="testPanel">
+    <h3>🧪 Résultats des tests automatiques</h3>
+    <div id="testOutput"></div>
+  </div>
+</div>
+
+<script>
+const ids = [
+  'm1','m2','ms','a1','aS','f1','f2','g1','gs','h1','hs',
+  'fy1','fyt','fys','mm1','mm2','t1','tt1','tt2','ts',
+  'inf1','ift','infs'
+];
+
+function getVal(id) {
+  const v = document.getElementById(id).value.trim();
+  return v === '' ? 0 : parseFloat(v);
+}
+
+function calcNotes(v) {
+  return {
+    Math  : ((v.m1 + v.m2) / 2 + v.ms   * 2) / 3,
+    Ar    : (v.a1 + v.aS * 2) / 3,
+    Fr    : (v.f1 + v.f2 * 2) / 3,
+    Geo   : (v.g1 + v.gs * 2) / 3,
+    Hist  : (v.h1 + v.hs * 2) / 3,
+    Phy   : ((v.fy1 + v.fyt) / 2 + v.fys * 2) / 3,
+    Mad   : (v.mm1 + v.mm2 * 2) / 3,
+    Tech  : ((v.t1 + (v.tt1 + v.tt2) / 2) / 2 + v.ts * 2) / 3,
+    Info  : ((v.inf1 + v.ift) / 2 + v.infs * 2) / 3
+  };
+}
+
+const COEFS = { Math:4, Ar:2, Fr:2, Geo:1, Hist:1, Phy:3, Mad:1, Tech:2, Info:3 };
+const COEF_TOTAL = Object.values(COEFS).reduce((a,b) => a+b, 0); // 19
+
+function calcMoyenne(notes) {
+  let total = 0;
+  for (const k in notes) total += notes[k] * COEFS[k];
+  return { total, moyg: total / COEF_TOTAL };
+}
+
+/* ============================================================
+   BIG MESSAGE LOGIC
+   ============================================================ */
+function getBigMessage(moyg) {
+  if (moyg < 10) {
+    return {
+      cls: 'low',
+      emoji: '💀',
+      text: '3mk m3lewi 9lk bch tfages tfgisa ya latif'
+    };
+  } else if (moyg > 14) {
+    return {
+      cls: 'top',
+      emoji: '🏆',
+      text: 'malla 5arya t3 9raya'
+    };
+  } else {
+    // 10 ≤ moyg ≤ 14
+    return {
+      cls: 'mid',
+      emoji: '🎉',
+      text: 'hak tl3t whayd'
+    };
+  }
+}
+
+/* ============================================================
+   MAIN CALCULATE
+   ============================================================ */
+function calculer() {
+  const v = {};
+  ids.forEach(id => v[id] = getVal(id));
+
+  const notes = calcNotes(v);
+  const { total, moyg } = calcMoyenne(notes);
+
+  const resultEl = document.getElementById('result');
+  const valueEl  = document.getElementById('moyValue');
+  const detailEl = document.getElementById('detail');
+  const bigEl    = document.getElementById('bigMessage');
+
+  let badge = '';
+  if (moyg >= 10)      badge = '<span class="badge ok">✅ Admis</span>';
+  else if (moyg >= 8)  badge = '<span class="badge warn">⚠️ Rattrapage</span>';
+  else                 badge = '<span class="badge bad">❌ Échec</span>';
+
+  valueEl.innerHTML = moyg.toFixed(2) + ' / 20 ' + badge;
+
+  // ---- BIG MESSAGE ----
+  const msg = getBigMessage(moyg);
+  bigEl.className = 'big-message show ' + msg.cls;
+  bigEl.innerHTML = `<span class="emoji">${msg.emoji}</span>${msg.text}`;
+  // Restart animation on each calculation
+  void bigEl.offsetWidth;
+
+  const rows = [
+    ['📐 Math',        'Math'],
+    ['📖 Arabe',       'Ar'],
+    ['🇫🇷 Français',    'Fr'],
+    ['🌍 Géographie',  'Geo'],
+    ['🏛️ Histoire',    'Hist'],
+    ['⚛️ Physique (FY)','Phy'],
+    ['⚖️ Madaniya',    'Mad'],
+    ['🔧 Technique',   'Tech'],
+    ['💻 Informatique','Info']
+  ];
+
+  detailEl.innerHTML = rows.map(([label, key]) =>
+    `${label.padEnd(16)}: ${notes[key].toFixed(2)} ×${COEFS[key]} = ${(notes[key]*COEFS[key]).toFixed(2)}`
+  ).join('<br>') + `<br><strong>Total pondéré = ${total.toFixed(2)} / ${COEF_TOTAL}</strong>`;
+
+  resultEl.classList.add('show');
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ============================================================
+   AUTOMATED TESTS
+   ============================================================ */
+function runTests() {
+  const out = [];
+  let passCount = 0, failCount = 0;
+
+  function check(name, actual, expected, tol = 1e-9) {
+    const ok = Math.abs(actual - expected) < tol;
+    if (ok) { passCount++; out.push(`<span class="pass">✔ PASS</span> ${name}  (attendu=${expected.toFixed(4)}, obtenu=${actual.toFixed(4)})`); }
+    else    { failCount++; out.push(`<span class="fail">✘ FAIL</span> ${name}  (attendu=${expected.toFixed(4)}, obtenu=${actual.toFixed(4)})`); }
+    return ok;
+  }
+
+  // TEST 1: all = 10 → everything = 10
+  out.push(`<span class="info">▶ Test 1 : toutes les notes = 10</span>`);
+  let v = {}; ids.forEach(id => v[id] = 10);
+  let notes = calcNotes(v);
+  for (const k in notes) check(`module ${k}`, notes[k], 10);
+  let { moyg } = calcMoyenne(notes);
+  check('moyenne générale', moyg, 10);
+
+  // TEST 2: Français synthèse weight
+  out.push(`<span class="info">▶ Test 2 : Français — contrôle=10, synthèse=20 → 16.6667</span>`);
+  v = {}; ids.forEach(id => v[id] = 0);
+  v.f1 = 10; v.f2 = 20;
+  check('Français (10+20×2)/3', calcNotes(v).Fr, (10 + 20*2) / 3);
+
+  // TEST 3: synthèse has weight 2/3
+  out.push(`<span class="info">▶ Test 3 : Français — synthèse 10→13 → +2</span>`);
+  v = {}; ids.forEach(id => v[id] = 10);
+  const b1 = calcNotes(v).Fr;
+  v.f2 = 13;
+  check('décalage synthèse', calcNotes(v).Fr - b1, 2);
+
+  // TEST 4: contrôle has weight 1/3
+  out.push(`<span class="info">▶ Test 4 : Français — contrôle 10→13 → +1</span>`);
+  v = {}; ids.forEach(id => v[id] = 10);
+  const b2 = calcNotes(v).Fr;
+  v.f1 = 13;
+  check('décalage contrôle', calcNotes(v).Fr - b2, 1);
+
+  // TEST 5: all synthèses weight 2/3
+  out.push(`<span class="info">▶ Test 5 : chaque synthèse a un poids de 2/3</span>`);
+  const synthTests = [
+    ['ms','Math'],['aS','Ar'],['f2','Fr'],['gs','Geo'],['hs','Hist'],
+    ['fys','Phy'],['mm2','Mad'],['ts','Tech'],['infs','Info']
+  ];
+  for (const [sid, mod] of synthTests) {
+    v = {}; ids.forEach(id => v[id] = 10);
+    const b = calcNotes(v)[mod];
+    v[sid] = 13;
+    check(`${mod} : synthèse ${sid} → +2`, calcNotes(v)[mod] - b, 2);
+  }
+
+  // TEST 6: Physique formula
+  out.push(`<span class="info">▶ Test 6 : Physique — fy1=10, fyt=10, fys=20 → 16.6667</span>`);
+  v = {}; ids.forEach(id => v[id] = 0);
+  v.fy1 = 10; v.fyt = 10; v.fys = 20;
+  check('Physique', calcNotes(v).Phy, (10 + 20*2) / 3);
+
+  // TEST 7: Technique formula
+  out.push(`<span class="info">▶ Test 7 : Technique — t1=10, tt1=10, tt2=20, ts=10</span>`);
+  v = {}; ids.forEach(id => v[id] = 0);
+  v.t1 = 10; v.tt1 = 10; v.tt2 = 20; v.ts = 10;
+  check('Technique', calcNotes(v).Tech, ((10 + (10+20)/2) / 2 + 10*2) / 3);
+
+  // TEST 8: big message logic
+  out.push(`<span class="info">▶ Test 8 : logique des grands messages</span>`);
+  const msgLow  = getBigMessage(5);
+  const msgMid  = getBigMessage(12);
+  const msgTop  = getBigMessage(16);
+  check('message < 10 (class low)',   msgLow.cls === 'low' ? 1 : 0, 1);
+  check('message 10–14 (class mid)',  msgMid.cls === 'mid' ? 1 : 0, 1);
+  check('message > 14 (class top)',   msgTop.cls === 'top' ? 1 : 0, 1);
+  check('texte < 10',   msgLow.text === '3mk m3lewi 9lk bch tfages tfgisa ya latif' ? 1 : 0, 1);
+  check('texte 10–14',  msgMid.text === 'hak tl3t whayd' ? 1 : 0, 1);
+  check('texte > 14',   msgTop.text === 'malla 5arya t3 9raya' ? 1 : 0, 1);
+
+  // Display
+  const panel = document.getElementById('testPanel');
+  const output = document.getElementById('testOutput');
+  const summary = failCount === 0
+    ? `<span class="pass">🎉 ${passCount} test(s) réussi(s), 0 échec(s).</span>`
+    : `<span class="fail">⚠️ ${passCount} réussi(s), ${failCount} échec(s).</span>`;
+  output.innerHTML = out.join('<br>') + `<br><br>${summary}`;
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function reset() {
+  ids.forEach(id => document.getElementById(id).value = '');
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('testPanel').classList.remove('show');
+  document.getElementById('bigMessage').className = 'big-message';
+  document.getElementById('bigMessage').innerHTML = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') calculer();
+});
+</script>
+
+</body>
+</html>
